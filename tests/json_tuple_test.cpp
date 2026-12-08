@@ -199,4 +199,18 @@ TEST(JsonTuple, malformed) {
   EXPECT_EQ(result, expected2);
 }
 
+TEST(JsonTuple, malformed2) {
+  std::string r0 = "{\"a\":\"1\",\"bad\":\"" + std::string(31, 'x') + "\\";
+  std::string r1 = "{\"next\":1}";
+  std::string arena = r0 + r1;
+  std::string_view sv(arena.data(), r0.size());
+
+  std::vector<std::string_view> keys = {"a", "missing"};
+  auto result = sonic_json::JsonTupleWithCodeGen<
+      SerializeFlags::kSerializeFloatFormatJava>(sv, keys, false);
+  std::vector<std::optional<std::string>> expected = {std::nullopt,
+                                                      std::nullopt};
+  EXPECT_EQ(result, expected);
+}
+
 }  // namespace

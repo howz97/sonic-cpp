@@ -486,7 +486,9 @@ class SkipScanner2 {
         break;
       }
 
-      RETURN_FALSE_IF_PARSE_ERROR(skipOne());
+      if (skipOne() != SonicError::kErrorNone) {
+        return -1;
+      }
 
       // get the next key
       c = advance();
@@ -712,6 +714,9 @@ class SkipScanner2 {
 
     while (peek() != '}' && todo > 0) {
       int keyMatchIndex = advanceKeys(keys);
+      if (error_ != SonicError::kErrorNone) {
+        return false;
+      }
       if (keyMatchIndex != -1) {
         todo--;
         JsonValueType type =
